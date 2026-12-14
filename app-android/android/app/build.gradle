@@ -11,7 +11,7 @@ android {
     namespace = "fr.provenceseloil.nourverslile"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "fr.provenceseloil.nourverslile"
+        applicationId "fr.nourverslile.jeu"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0.0"
