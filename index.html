@@ -269,8 +269,8 @@ document.addEventListener('visibilitychange',()=>{if(ac){document.hidden?ac.susp
 
 // monde : x = côté (-1, 0, 1), z = profondeur (1 = Nour, grand = loin)
 const COTE=108,LOIN=13;
-let vol=0,lettres=0,prochainL=4,etatAvant='menu',sceneFile=[],sceneFin=null,ecrit=null,gens=[],fondC=0,fondP=0,fondA=1,fondD=0,run,combo=0,aimant=0,tampon=0,mot=null,motT=0,J,obs,pris,part,dist,score,vies,invul,vit,niveau,bouclier,banniere,banT,etat='menu',prochain,prochainP,T=0,secousse,cam;
-function neuf(){J={voie:0,x:0,y:0,vy:0,bas:0};obs=[];pris=[];part=[];dist=0;score=0;vies=3;invul=0;vit=4.2;niveau=1;bouclier=0;banT=0;prochain=1.2;prochainP=.6;secousse=0;cam=0;gens=[];lettres=0;vol=0;prochainL=4;fondC=0;fondA=1;fondD=0;combo=0;aimant=0;tampon=0;motT=0;run={t:0,souv:0,saut:0,arche:0,metres:0,lant:0,combo:0,coq:0,mis:0}}
+let prochainM=12,vol=0,lettres=0,prochainL=4,etatAvant='menu',sceneFile=[],sceneFin=null,ecrit=null,gens=[],fondC=0,fondP=0,fondA=1,fondD=0,run,combo=0,aimant=0,tampon=0,mot=null,motT=0,J,obs,pris,part,dist,score,vies,invul,vit,niveau,bouclier,banniere,banT,etat='menu',prochain,prochainP,T=0,secousse,cam;
+function neuf(){J={voie:0,x:0,y:0,vy:0,bas:0};obs=[];pris=[];part=[];dist=0;score=0;vies=3;invul=0;vit=4.2;niveau=1;bouclier=0;banT=0;prochain=1.2;prochainP=.6;secousse=0;cam=0;gens=[];lettres=0;vol=0;prochainM=12;prochainL=4;fondC=0;fondA=1;fondD=0;combo=0;aimant=0;tampon=0;motT=0;run={t:0,souv:0,saut:0,arche:0,metres:0,lant:0,combo:0,coq:0,mis:0}}
 neuf();
 function jouer(){demarreSon();pas=0;
  neuf();for(const m of rec.mis)m.p0=MDEF[m.i][3]?0:m.p;if(!rec.tuto)prochain=4.5;$('pause').classList.remove('cache');gens.push({z:7,c:1,mot:t('vasy')});etat='jeu';banniere=t('cours');banT=1.2;$('debut').classList.add('cache');$('fin').classList.add('cache')}
@@ -367,7 +367,8 @@ function maj(dt){
   else{const L=niveau>1?['tonneau','rocher','casier','caisse','filets','tas','ancre']:['tonneau','rocher','fleurs','casier','caisse','filets'],nb=niveau>2&&Math.random()<.45?2:1;for(let i=0;i<nb;i++)obs.push({t:L[hasard(L.length)],voie:voies[i],z:LOIN})}
   prochain=Math.max(.72,1.55-niveau*.12)+Math.random()*.4}
  if(chap()){prochainL-=dt;if(prochainL<=0&&!pris.some(p=>p.t==='lettre')){pris.push({t:'lettre',c:chap().mot[lettres],voie:hasard(3)-1,z:LOIN,y:48});prochainL=4+Math.random()*3}}
- prochainP-=dt;if(prochainP<=0){const v=hasard(3)-1,r=Math.random(),sp=vol>0?'souvenir':r<.045?'plume':r<.105?'lanterne':r<.155?'aimant':r<.27?'coq':'souvenir';for(let i=0;i<(sp==='souvenir'?5:1);i++)pris.push({t:sp,voie:v,z:LOIN+i*.55,y:vol>0?175:sp==='coq'?22:42});prochainP=vol>0?.45:1.2+Math.random()}
+ prochainM-=dt;if(prochainM<=0&&vol<=0){pris.push({t:'plume',voie:hasard(3)-1,z:LOIN,y:46});prochainM=30}
+ prochainP-=dt;if(prochainP<=0){const v=hasard(3)-1,r=Math.random(),sp=vol>0?'souvenir':r<.06?'lanterne':r<.155?'aimant':r<.27?'coq':'souvenir';for(let i=0;i<(sp==='souvenir'?5:1);i++)pris.push({t:sp,voie:v,z:LOIN+i*.55,y:vol>0?175:sp==='coq'?22:42});prochainP=vol>0?.45:1.2+Math.random()}
  for(const o of obs){const avant=o.z;o.z-=vit*dt*(o.z>1?Math.max(.55,o.z/4):1);
   if(!o.fait&&avant>1.02&&o.z<=1.02){o.fait=true;
    const dans=o.t==='arche'||Math.abs(o.voie-J.x)<.55;
@@ -432,7 +433,7 @@ function obstacle(o){const z=o.z,y=PZ(z),x=PX(o.voie,z),s=1/z;g.globalAlpha=z>LO
 function souvenir(p){const s=1/p.z,x=PX(p.voie,p.z),y=PZ(p.z)-p.y*s;
  if(p.t==='lanterne'){halo(x,y,54*s,'#ffb840bb');image(IM.lanterne,x,y+30*s,60*s)}
  else if(p.t==='lettre'){halo(x,y,48*s,'#ffd36af0');g.font='700 '+44*s+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5*s;g.strokeStyle='#6a3a08';g.strokeText(p.c,x,y);g.fillStyle='#fff0b8';g.fillText(p.c,x,y);g.textBaseline='alphabetic'}
- else if(p.t==='plume'&&IM.mouette){halo(x,y,52*s,'#ffffffcc');image(IM.mouette,x,y+18*s,38*s)}
+ else if(p.t==='plume'&&IM.mouette){halo(x,y,52*s,'#ffffffcc');image(IM.mouette,x,y+24*s,52*s)}
  else if(p.t==='coq'||p.t==='aimant'||p.t==='plume'){if(p.t!=='coq')halo(x,y,46*s,p.t==='plume'?'#ffffffcc':'#7ad0ffbb');g.font=(p.t==='coq'?32:40)*s+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText({coq:'🐚',aimant:'🧲',plume:'🪶'}[p.t],x,y);g.textBaseline='alphabetic'}
  else{halo(x,y,(30+Math.sin(T*8+p.z*3)*4)*s,'#ffd36ace');O(x,y,9*s,9*s,'#fff6d0');R(x-19*s,y-s,38*s,2*s,'#fff3c4');R(x-s,y-19*s,2*s,38*s,'#fff3c4')}}
 
