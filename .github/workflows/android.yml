@@ -1,0 +1,34 @@
+name: Android
+on:
+  push:
+    paths: ['app-android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Installer
+        working-directory: app-android
+        run: npm ci && npx cap sync android
+      - name: Construire
+        working-directory: app-android/android
+        run: chmod +x gradlew && ./gradlew bundleRelease assembleDebug --no-daemon --stacktrace
+      - name: Publier sur la branche builds
+        run: |
+          mkdir out
+          cp app-android/android/app/build/outputs/bundle/release/app-release.aab out/nour-unsigned.aab
+          cp app-android/android/app/build/outputs/apk/debug/app-debug.apk out/nour-test.apk
+          echo "${{ github.sha }}" > out/source.txt
+          cd out && git init -q && git checkout -q -b builds && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "build ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" builds

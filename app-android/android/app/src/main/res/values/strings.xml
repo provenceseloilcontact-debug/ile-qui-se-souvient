@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nour vers l\'île</string>
+    <string name="title_activity_main">Nour vers l\'île</string>
+    <string name="package_name">fr.provenceseloil.nourverslile</string>
+    <string name="custom_url_scheme">fr.provenceseloil.nourverslile</string>
+</resources>
